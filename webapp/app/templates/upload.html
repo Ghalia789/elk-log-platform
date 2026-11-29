@@ -1,45 +1,61 @@
 {% extends "base.html" %}
 {% set active_page = 'upload' %}
 {% block content %}
-<section class="page-heading-copy"><p class="eyebrow">INGESTION</p><h2>Upload log files</h2><p>Send CSV, JSON, or TXT logs into your LogLens pipeline.</p></section>
-<section class="content-panel upload-panel">
-  <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
-    <label class="upload-dropzone" for="logFile"><span class="upload-symbol" aria-hidden="true">↑</span><strong>Choose a log file</strong><span>CSV, JSON, or TXT</span><input id="logFile" type="file" name="file" accept=".csv,.json,.txt" required></label>
-    <div class="upload-controls"><span id="selectedFile" class="muted-copy">No file selected</span><button class="action-link action-primary" type="submit">Upload file</button></div>
-  </form>
-  <div id="uploadResult" class="upload-result" aria-live="polite" hidden></div>
+<section class="page-heading-copy"><p class="eyebrow">INGESTION</p><h2>Upload log files</h2><p>Preview, validate, and index CSV, JSON, or TXT log files.</p></section>
+
+<section class="content-panel upload-workflow" aria-label="Upload a log file">
+  <section class="upload-dropzone" id="uploadDropzone" aria-label="Choose or drop a CSV, JSON, or TXT log file">
+    <input id="logFile" class="visually-hidden" type="file" accept=".csv,.json,.txt">
+    <svg class="cloud-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M14.2 37.5h21a8.3 8.3 0 0 0 .4-16.6A12.1 12.1 0 0 0 12 18.2a9.7 9.7 0 0 0 2.2 19.3Z"/><path d="M24.7 32.5V22m0 0-4.2 4.2m4.2-4.2 4.2 4.2"/></svg>
+    <strong>Drag your CSV, JSON or TXT file here</strong>
+    <span class="dropzone-subtitle">or</span>
+    <button class="action-link action-primary browse-button" id="browseFiles" type="button">Browse files</button>
+    <span class="file-limit">Maximum file size: 100 MB</span>
+  </section>
+
+  <div class="upload-details">
+    <div class="file-type-control">
+      <span class="control-label" id="fileTypeLabel">File type</span>
+      <div class="file-type-options" role="radiogroup" aria-labelledby="fileTypeLabel">
+        <button type="button" class="file-type-option" role="radio" aria-checked="false" data-format="csv">CSV</button>
+        <button type="button" class="file-type-option" role="radio" aria-checked="false" data-format="json">JSON</button>
+        <button type="button" class="file-type-option" role="radio" aria-checked="false" data-format="txt">TXT</button>
+      </div>
+    </div>
+    <div class="selected-file" id="selectedFile" aria-live="polite">No file selected</div>
+    <button class="action-link action-primary upload-submit" id="uploadSubmit" type="button" disabled>Upload and index</button>
+  </div>
+
+  <div class="upload-message" id="uploadMessage" role="alert" hidden></div>
+
+  <section class="file-preview" id="filePreview" aria-labelledby="previewTitle" hidden>
+    <div class="upload-section-heading"><div><h3 id="previewTitle">File preview</h3><p>First 10 lines</p></div></div>
+    <div class="table-responsive">
+      <table class="table upload-table mb-0"><thead id="previewHead"></thead><tbody id="previewBody"></tbody></table>
+    </div>
+  </section>
+
+  <section class="upload-progress-section" id="uploadProgress" aria-labelledby="progressTitle" hidden>
+    <div class="upload-section-heading"><h3 id="progressTitle">Upload progress</h3><span id="progressPercent">0%</span></div>
+    <div class="upload-progress-track" role="progressbar" aria-label="File upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="upload-progress-fill" id="progressFill"></div></div>
+    <ol class="upload-steps" aria-label="Upload and indexing status">
+      <li class="upload-step" data-step="uploading"><span class="step-marker">1</span><span>Uploading</span></li>
+      <li class="upload-step" data-step="parsing"><span class="step-marker">2</span><span>Parsing</span></li>
+      <li class="upload-step" data-step="indexed"><span class="step-marker">3</span><span>Indexed</span></li>
+    </ol>
+  </section>
+
+  <div class="upload-result" id="uploadResult" aria-live="polite" hidden></div>
+</section>
+
+<section class="content-panel recent-uploads" aria-labelledby="recentUploadsTitle">
+  <div class="upload-section-heading"><div><h2 id="recentUploadsTitle">Recent uploads</h2><p>Recently received files and indexing status</p></div></div>
+  <div class="table-responsive">
+    <table class="table upload-table recent-table mb-0">
+      <thead><tr><th scope="col">Name</th><th scope="col">Date</th><th scope="col">Size</th><th scope="col">Status</th><th scope="col">Log count</th></tr></thead>
+      <tbody id="recentUploadsBody"><tr><td class="empty-state" colspan="5">Loading recent uploads...</td></tr></tbody>
+    </table>
+  </div>
 </section>
 {% endblock %}
-{% block scripts %}<script>
-  const uploadForm = document.getElementById('uploadForm');
-  const fileInput = document.getElementById('logFile');
-  const selectedFile = document.getElementById('selectedFile');
-  const uploadResult = document.getElementById('uploadResult');
-  fileInput.addEventListener('change', () => {
-    selectedFile.textContent = fileInput.files.length ? fileInput.files[0].name : 'No file selected';
-  });
-  uploadForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const button = uploadForm.querySelector('button[type="submit"]');
-    button.disabled = true;
-    button.textContent = 'Uploading...';
-    uploadResult.hidden = false;
-    uploadResult.className = 'upload-result';
-    uploadResult.textContent = 'Uploading file...';
-    try {
-      const response = await fetch(uploadForm.action, { method: 'POST', body: new FormData(uploadForm) });
-      const result = await response.json();
-      uploadResult.classList.add(response.ok ? 'upload-success' : 'upload-error');
-      uploadResult.textContent = response.ok ? `Accepted ${result.filename || 'file'} for indexing.` : (result.details || result.error || 'Upload failed.');
-      if (response.ok) uploadForm.reset();
-      selectedFile.textContent = 'No file selected';
-    } catch (error) {
-      console.error('Upload request failed:', error);
-      uploadResult.classList.add('upload-error');
-      uploadResult.textContent = 'Upload could not be completed. Please try again.';
-    } finally {
-      button.disabled = false;
-      button.textContent = 'Upload file';
-    }
-  });
-</script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/upload.js') }}"></script>{% endblock %}
