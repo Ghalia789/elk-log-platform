@@ -30,6 +30,11 @@ def create_app() -> Flask:
 	app = Flask(__name__)
 	max_upload_mb = int(os.getenv("MAX_UPLOAD_MB", "100"))
 	app.config["MAX_CONTENT_LENGTH"] = max_upload_mb * 1024 * 1024
+
+	@app.context_processor
+	def inject_kibana_url():
+		return {"kibana_url": os.getenv("KIBANA_URL", "http://localhost:5601")}
+
 	Swagger(
 		app,
 		config={
@@ -60,6 +65,12 @@ def create_app() -> Flask:
 	@app.errorhandler(RequestEntityTooLarge)
 	def handle_request_entity_too_large(error):
 		return jsonify(error="file_too_large", details="Uploaded file exceeds the configured maximum size."), 413
+
+	@app.errorhandler(404)
+	def handle_not_found(error):
+		from flask import render_template
+
+		return render_template("404.html"), 404
 
 	startup_checks()
 	return app

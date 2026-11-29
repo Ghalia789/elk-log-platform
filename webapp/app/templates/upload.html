@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set active_page = 'upload' %}
+{% block content %}
+<section class="page-heading-copy"><p class="eyebrow">INGESTION</p><h2>Upload log files</h2><p>Send CSV, JSON, or TXT logs into your LogLens pipeline.</p></section>
+<section class="content-panel upload-panel">
+  <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+    <label class="upload-dropzone" for="logFile"><span class="upload-symbol" aria-hidden="true">↑</span><strong>Choose a log file</strong><span>CSV, JSON, or TXT</span><input id="logFile" type="file" name="file" accept=".csv,.json,.txt" required></label>
+    <div class="upload-controls"><span id="selectedFile" class="muted-copy">No file selected</span><button class="action-link action-primary" type="submit">Upload file</button></div>
+  </form>
+  <div id="uploadResult" class="upload-result" aria-live="polite" hidden></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>
+  const uploadForm = document.getElementById('uploadForm');
+  const fileInput = document.getElementById('logFile');
+  const selectedFile = document.getElementById('selectedFile');
+  const uploadResult = document.getElementById('uploadResult');
+  fileInput.addEventListener('change', () => {
+    selectedFile.textContent = fileInput.files.length ? fileInput.files[0].name : 'No file selected';
+  });
+  uploadForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = uploadForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    button.textContent = 'Uploading...';
+    uploadResult.hidden = false;
+    uploadResult.className = 'upload-result';
+    uploadResult.textContent = 'Uploading file...';
+    try {
+      const response = await fetch(uploadForm.action, { method: 'POST', body: new FormData(uploadForm) });
+      const result = await response.json();
+      uploadResult.classList.add(response.ok ? 'upload-success' : 'upload-error');
+      uploadResult.textContent = response.ok ? `Accepted ${result.filename || 'file'} for indexing.` : (result.details || result.error || 'Upload failed.');
+      if (response.ok) uploadForm.reset();
+      selectedFile.textContent = 'No file selected';
+    } catch (error) {
+      uploadResult.classList.add('upload-error');
+      uploadResult.textContent = 'Upload could not be completed. Please try again.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Upload file';
+    }
+  });
+</script>{% endblock %}
