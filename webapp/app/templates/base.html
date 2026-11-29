@@ -15,7 +15,7 @@
 	<aside class="sidebar d-none d-lg-flex" aria-label="Main navigation">
 		<a class="brand" href="/" aria-label="LogLens dashboard"><span class="brand-mark">L</span><span>LogLens</span></a>
 		<div class="sidebar-label">WORKSPACE</div>
-		<nav class="nav flex-column sidebar-nav">
+		<nav class="nav flex-column sidebar-nav" aria-label="Workspace navigation">
 			<a class="nav-link{% if active_page|default('') == 'dashboard' %} active{% endif %}" href="/">Dashboard</a>
 			<a class="nav-link{% if active_page|default('') == 'upload' %} active{% endif %}" href="/upload">Upload</a>
 			<a class="nav-link{% if active_page|default('') == 'search' %} active{% endif %}" href="/search/ui">Search</a>
@@ -31,7 +31,7 @@
 		</div>
 		<div class="offcanvas-body d-flex flex-column">
 			<div class="sidebar-label">WORKSPACE</div>
-			<nav class="nav flex-column sidebar-nav">
+			<nav class="nav flex-column sidebar-nav" aria-label="Mobile workspace navigation">
 				<a class="nav-link{% if active_page|default('') == 'dashboard' %} active{% endif %}" href="/">Dashboard</a>
 				<a class="nav-link{% if active_page|default('') == 'upload' %} active{% endif %}" href="/upload">Upload</a>
 				<a class="nav-link{% if active_page|default('') == 'search' %} active{% endif %}" href="/search/ui">Search</a>

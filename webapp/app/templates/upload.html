@@ -34,6 +34,7 @@
       if (response.ok) uploadForm.reset();
       selectedFile.textContent = 'No file selected';
     } catch (error) {
+      console.error('Upload request failed:', error);
       uploadResult.classList.add('upload-error');
       uploadResult.textContent = 'Upload could not be completed. Please try again.';
     } finally {

@@ -124,5 +124,5 @@ async function refreshDashboard() {
   }
 }
 
-refreshDashboard();
-window.setInterval(refreshDashboard, 30000);
+await refreshDashboard();
+window.setInterval(() => { void refreshDashboard(); }, 30000);

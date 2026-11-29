@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% set active_page = 'dashboard' %}
-{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>{% endblock %}
 {% block content %}
 <section class="dashboard-intro" aria-label="Dashboard overview">
   <div><p class="eyebrow">OBSERVABILITY</p><p class="intro-copy">A clear view of your log activity and ingestion.</p></div>
@@ -59,4 +59,4 @@
   <a class="action-link" href="{{ kibana_url }}" target="_blank" rel="noopener noreferrer"><span class="action-symbol" aria-hidden="true">↗</span>Open Kibana</a>
 </section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

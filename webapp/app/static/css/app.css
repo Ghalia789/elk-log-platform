@@ -1,6 +1,7 @@
 :root {
   --navy: #1F3A5F;
   --teal: #2A9D8F;
+  --teal-ink: #176B62;
   --orange: #E9A23B;
   --red: #C8553D;
   --bg: #F6F8FB;
@@ -57,9 +58,9 @@ button, input { font: inherit; }
 .kpi-heading { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; font-weight: 500; }
 .kpi-icon { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 8px; font-size: 16px; font-weight: 600; }
 .icon-navy { background: #EAF0F7; color: var(--navy); }
-.icon-teal { background: #E7F5F2; color: var(--teal); }
+.icon-teal { background: #E7F5F2; color: var(--teal-ink); }
 .icon-red { background: #FAECE9; color: var(--red); }
-.icon-orange { background: #FBF1E2; color: #B8791E; }
+.icon-orange { background: #FBF1E2; color: #805000; }
 .kpi-value { min-height: 39px; margin-top: 8px; color: var(--text); font-size: 27px; font-weight: 600; line-height: 1.35; }
 .kpi-error .kpi-value { color: var(--red); }
 .kpi-caption { color: var(--muted); font-size: 11px; }
@@ -92,7 +93,7 @@ button, input { font: inherit; }
 .level-badge { display: inline-block; padding: 4px 8px; border-radius: 5px; background: #EDF1F5; color: var(--debug); font-size: 9px; font-weight: 700; }
 .level-debug { background: #EEF1F4; color: var(--debug); }
 .level-info { background: #EAF2FA; color: var(--info); }
-.level-warning { background: #FBF1E2; color: #A9690D; }
+.level-warning { background: #FBF1E2; color: #805000; }
 .level-error { background: #FAECE9; color: var(--red); }
 .level-critical { background: #F5E8E6; color: var(--critical); }
 .empty-state { height: 72px; color: var(--muted) !important; text-align: center; }
@@ -100,7 +101,7 @@ button, input { font: inherit; }
 .action-link { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 9px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--navy); font-size: 12px; font-weight: 600; cursor: pointer; }
 .action-link:hover { border-color: var(--teal); color: var(--teal); }
 .action-primary { border-color: var(--teal); background: var(--teal); color: #fff; }
-.action-primary:hover { border-color: #22877B; background: #22877B; color: #fff; }
+.action-primary:hover { border-color: #176B62; background: #176B62; color: #fff; }
 .action-symbol { font-size: 17px; font-weight: 400; line-height: 1; }
 
 .page-heading-copy { margin: 4px 0 22px; }
