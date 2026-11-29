@@ -7,7 +7,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, render_template, request
 from werkzeug.utils import secure_filename
 
 from app.clients import get_es
@@ -47,39 +47,7 @@ def _validation_error_response(error: ValidationError):
 
 @upload.get("/upload")
 def upload_form():
-    return """<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Upload logs - LogLens</title>
-  <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #f4f7fb; color: #172033; }
-    nav { display: flex; align-items: center; gap: 1.25rem; padding: 1rem 2rem; background: #172033; }
-    nav strong { color: white; margin-right: auto; }
-    nav a { color: #dfe8f5; text-decoration: none; }
-    nav a:hover { color: white; }
-    main { max-width: 760px; margin: 4rem auto; padding: 0 1.5rem; }
-  </style>
-</head>
-<body>
-  <nav aria-label="Main navigation">
-    <strong>LogLens</strong>
-    <a href="/">Home</a>
-    <a href="/upload">Upload</a>
-    <a href="/health">Health</a>
-    <a href="/apidocs/">Swagger</a>
-    <a href="http://localhost:5601" target="_blank" rel="noopener">Kibana</a>
-  </nav>
-  <main>
-    <h1>Upload logs</h1>
-    <form method="post" action="/upload" enctype="multipart/form-data">
-      <input type="file" name="file" accept=".csv,.json,.txt" required>
-      <button type="submit">Submit</button>
-    </form>
-  </main>
-</body>
-</html>"""
+	return render_template("upload.html", page_title="Upload", breadcrumb="Data")
 
 
 @upload.post("/upload/preview")
