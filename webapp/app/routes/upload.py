@@ -74,7 +74,7 @@ def upload_form():
   <main>
     <h1>Upload logs</h1>
     <form method="post" action="/upload" enctype="multipart/form-data">
-      <input type="file" name="file" required>
+      <input type="file" name="file" accept=".csv,.json,.txt" required>
       <button type="submit">Submit</button>
     </form>
   </main>
