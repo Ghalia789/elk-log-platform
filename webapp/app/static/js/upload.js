@@ -12,8 +12,7 @@ const elements = {
   previewHead: document.getElementById('previewHead'),
   previewBody: document.getElementById('previewBody'),
   progress: document.getElementById('uploadProgress'),
-  progressTrack: document.querySelector('.upload-progress-track'),
-  progressFill: document.getElementById('progressFill'),
+  progressBar: document.getElementById('progressBar'),
   progressPercent: document.getElementById('progressPercent'),
   result: document.getElementById('uploadResult'),
   recentBody: document.getElementById('recentUploadsBody')
@@ -51,11 +50,10 @@ function clearMessage() {
 function setFormat(format) {
   selectedFormat = format;
   elements.fileInput.accept = format ? `.${format}` : '.csv,.json,.txt';
-  document.querySelectorAll('.file-type-option').forEach((button) => {
-    const isSelected = button.dataset.format === format;
-    button.setAttribute('aria-checked', String(isSelected));
-    button.tabIndex = isSelected ? 0 : -1;
-    button.classList.toggle('selected', isSelected);
+  document.querySelectorAll('input[name="fileFormat"]').forEach((radio) => {
+    const isSelected = radio.value === format;
+    radio.checked = isSelected;
+    radio.closest('.file-type-option').classList.toggle('selected', isSelected);
   });
 }
 
@@ -72,7 +70,7 @@ function validateFile(file) {
 
 function setControlsDisabled(disabled) {
   elements.browseButton.disabled = disabled;
-  document.querySelectorAll('.file-type-option').forEach((button) => { button.disabled = disabled; });
+  document.querySelectorAll('input[name="fileFormat"]').forEach((radio) => { radio.disabled = disabled; });
   elements.fileInput.disabled = disabled;
   elements.dropzone.classList.toggle('is-disabled', disabled);
 }
@@ -87,7 +85,7 @@ function clearPreview() {
 
 function renderPreview(lines) {
   const records = Array.isArray(lines) ? lines.slice(0, 10) : [];
-  const isObjectRows = records.length > 0 && records.some((record) => record && typeof record === 'object' && !Array.isArray(record));
+  const isObjectRows = records.some((record) => record && typeof record === 'object' && !Array.isArray(record));
   const columns = isObjectRows
     ? [...new Set(records.flatMap((record) => record && typeof record === 'object' ? Object.keys(record) : []))]
     : ['Line'];
@@ -163,6 +161,7 @@ async function previewFile(file) {
     elements.uploadButton.disabled = false;
   } catch (error) {
     if (requestId !== previewRequestId) return;
+    console.error('File preview request failed:', error);
     elements.preview.hidden = true;
     setMessage('Could not preview this file. Check your connection and try again.');
   }
@@ -191,9 +190,8 @@ async function handleFileSelection() {
 
 function setProgress(percent) {
   const value = Math.max(0, Math.min(100, Math.round(percent)));
-  elements.progressFill.style.width = `${value}%`;
+  elements.progressBar.value = value;
   elements.progressPercent.textContent = `${value}%`;
-  elements.progressTrack.setAttribute('aria-valuenow', String(value));
 }
 
 function setStep(stepName, state) {
@@ -355,6 +353,7 @@ async function loadRecentUploads() {
     if (!response.ok) throw new Error(data.error || 'Could not load recent uploads.');
     renderRecentUploads(data.items);
   } catch (error) {
+    console.error('Recent uploads request failed:', error);
     const row = document.createElement('tr');
     const cell = document.createElement('td');
     cell.colSpan = 5;
@@ -368,22 +367,11 @@ async function loadRecentUploads() {
 elements.browseButton.addEventListener('click', () => elements.fileInput.click());
 elements.fileInput.addEventListener('change', () => { void handleFileSelection(); });
 elements.uploadButton.addEventListener('click', () => { void startUpload(); });
-document.querySelectorAll('.file-type-option').forEach((button) => {
-  button.addEventListener('click', () => {
+document.querySelectorAll('input[name="fileFormat"]').forEach((radio) => {
+  radio.addEventListener('change', () => {
     if (uploadInProgress) return;
-    setFormat(button.dataset.format);
+    setFormat(radio.value);
     if (selectedFile) void previewFile(selectedFile);
-  });
-  button.addEventListener('keydown', (event) => {
-    const options = [...document.querySelectorAll('.file-type-option')];
-    const currentIndex = options.indexOf(button);
-    const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1
-      : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
-    if (!direction) return;
-    event.preventDefault();
-    const next = options[(currentIndex + direction + options.length) % options.length];
-    next.focus();
-    next.click();
   });
 });
 ['dragenter', 'dragover'].forEach((eventName) => {
