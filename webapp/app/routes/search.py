@@ -1,9 +1,11 @@
 """Log search and search history routes."""
 
 import logging
+import csv
+import io
 from datetime import datetime, timezone
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, Response, jsonify, render_template, request
 
 from app.clients import get_es, get_mongo_db
 from app.services.cache import get_search, set_search
@@ -11,6 +13,16 @@ from app.services.search_query import build_query, pagination_offset, parse_sear
 
 logger = logging.getLogger(__name__)
 search = Blueprint("search", __name__)
+
+
+@search.get("/search/ui")
+def search_page():
+	return render_template("search.html", page_title="Search logs", breadcrumb="Explore", active_page="search")
+
+
+@search.get("/history")
+def history_page():
+	return render_template("history.html", page_title="Search history", breadcrumb="Explore", active_page="history")
 
 
 def _items(response):
@@ -138,3 +150,41 @@ def search_history():
 	except Exception:
 		logger.exception("Could not load search history")
 		return jsonify(error="Search history unavailable.", code="history_unavailable"), 503
+
+
+@search.get("/search/export.csv")
+def export_search_csv():
+	"""Export up to 10,000 matching log events as a CSV attachment."""
+	try:
+		params = parse_search_params(request.args)
+	except ValueError as error:
+		return jsonify(error=str(error), code="invalid_parameters"), 400
+	try:
+		response = get_es().search(
+			index="logs-saas-*",
+			query=build_query(params),
+			size=10000,
+			sort=[{"@timestamp" if params["sort"] == "timestamp" else params["sort"]: {"order": params["order"]}}],
+			track_total_hits=True,
+		)
+		output = io.StringIO(newline="")
+		writer = csv.writer(output)
+		writer.writerow(["Date/Time", "Level", "Service", "Endpoint", "Status", "Response time", "Message"])
+		for item in _items(response):
+			writer.writerow([
+				item.get("timestamp") if item.get("timestamp") is not None else "—",
+				item.get("level") if item.get("level") is not None else "—",
+				item.get("service") if item.get("service") is not None else "—",
+				item.get("endpoint") if item.get("endpoint") is not None else "—",
+				item.get("status_code") if item.get("status_code") is not None else "—",
+				item.get("response_time_ms") if item.get("response_time_ms") is not None else "—",
+				item.get("message") if item.get("message") is not None else "—",
+			])
+		return Response(
+			output.getvalue(),
+			mimetype="text/csv",
+			headers={"Content-Disposition": "attachment; filename=log-search-results.csv"},
+		)
+	except Exception:
+		logger.exception("Log CSV export failed")
+		return jsonify(error="Search export unavailable.", code="search_unavailable"), 503
