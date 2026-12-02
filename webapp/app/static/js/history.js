@@ -27,20 +27,14 @@ function formatFilterValue(key, value) {
 }
 
 function renderFilters(filters = {}) {
-  const labels = { level: 'Level', service: 'Service', from: 'From', to: 'To' };
-  const entries = Object.entries(labels)
-    .filter(([key]) => filters[key] !== null && filters[key] !== undefined && filters[key] !== '')
-    .map(([key, label]) => [label, formatFilterValue(key, filters[key])]);
-  if (filters.sort && (filters.sort !== 'timestamp' || filters.order !== 'desc')) {
-    entries.push(['Sort', `${filters.sort} (${filters.order || 'desc'})`]);
-  }
-
-  if (!entries.length) {
-    const empty = document.createElement('span');
-    empty.className = 'history-no-filters';
-    empty.textContent = 'No additional filters';
-    return empty;
-  }
+  const entries = [
+    ['Level', filters.level || 'All'],
+    ['Service', filters.service || 'All'],
+    ['Date range', filters.from || filters.to
+      ? `${filters.from ? formatFilterValue('from', filters.from) : 'Any'} – ${filters.to ? formatFilterValue('to', filters.to) : 'Any'}`
+      : 'Any time'],
+    ['Sort', `${filters.sort === 'level' || filters.sort === 'service' ? filters.sort : 'timestamp'} (${filters.order === 'asc' ? 'oldest first' : 'newest first'})`],
+  ];
 
   const list = document.createElement('div');
   list.className = 'history-filter-list';
