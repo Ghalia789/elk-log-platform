@@ -70,7 +70,10 @@ function validateFile(file) {
 
 function setControlsDisabled(disabled) {
   elements.browseButton.disabled = disabled;
-  document.querySelectorAll('input[name="fileFormat"]').forEach((radio) => { radio.disabled = disabled; });
+  document.querySelectorAll('input[name="fileFormat"]').forEach((radio) => {
+    radio.disabled = disabled;
+    radio.closest('.file-type-option').classList.toggle('is-disabled', disabled);
+  });
   elements.fileInput.disabled = disabled;
   elements.dropzone.classList.toggle('is-disabled', disabled);
 }
