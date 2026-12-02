@@ -50,6 +50,7 @@ function clearMessage() {
 
 function setFormat(format) {
   selectedFormat = format;
+  elements.fileInput.accept = format ? `.${format}` : '.csv,.json,.txt';
   document.querySelectorAll('.file-type-option').forEach((button) => {
     const isSelected = button.dataset.format === format;
     button.setAttribute('aria-checked', String(isSelected));
