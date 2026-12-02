@@ -236,7 +236,15 @@ button, input { font: inherit; }
 .history-panel { overflow: hidden; }
 .history-table { min-width: 760px; }
 .history-query { min-width: 150px; max-width: 240px; overflow-wrap: anywhere; font-weight: 600; }
-.history-filters { min-width: 200px; max-width: 430px; color: var(--muted) !important; overflow-wrap: anywhere; }
+.history-filters { min-width: 220px; max-width: 460px; overflow-wrap: anywhere; }
+.history-filter-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.history-filter-item { display: inline-flex; gap: 4px; padding: 3px 6px; border: 1px solid #E5EAF0; border-radius: 4px; background: #F7F9FB; color: var(--text); font-size: 10px; }
+.history-filter-item strong { color: var(--muted); font-weight: 600; }
+.history-no-filters { color: var(--muted); font-size: 10px; }
+.history-result-count { white-space: nowrap; }
+.history-result-count strong { margin-right: 4px; font-size: 13px; font-weight: 600; }
+.history-result-count span, .history-time { color: var(--muted); font-size: 10px; }
+.history-date, .history-time { display: block; white-space: nowrap; }
 .history-panel.is-empty .history-table-wrap { display: none; }
 .history-empty { padding: 42px 16px; }
 .history-empty .action-link { margin-top: 16px; }
