@@ -5,6 +5,7 @@
 
 <section class="content-panel upload-workflow" aria-label="Upload a log file">
   <section class="upload-dropzone" id="uploadDropzone" aria-label="Choose or drop a CSV, JSON, or TXT log file">
+    <label class="visually-hidden" for="logFile">Choose a CSV, JSON, or TXT file</label>
     <input id="logFile" class="visually-hidden" type="file" accept=".csv,.json,.txt">
     <svg class="cloud-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M14.2 37.5h21a8.3 8.3 0 0 0 .4-16.6A12.1 12.1 0 0 0 12 18.2a9.7 9.7 0 0 0 2.2 19.3Z"/><path d="M24.7 32.5V22m0 0-4.2 4.2m4.2-4.2 4.2 4.2"/></svg>
     <strong>Drag your CSV, JSON or TXT file here</strong>
@@ -17,9 +18,9 @@
     <div class="file-type-control">
       <span class="control-label" id="fileTypeLabel">File type</span>
       <div class="file-type-options" role="radiogroup" aria-labelledby="fileTypeLabel">
-        <button type="button" class="file-type-option" role="radio" aria-checked="false" data-format="csv">CSV</button>
-        <button type="button" class="file-type-option" role="radio" aria-checked="false" data-format="json">JSON</button>
-        <button type="button" class="file-type-option" role="radio" aria-checked="false" data-format="txt">TXT</button>
+        <label class="file-type-option"><input class="visually-hidden" type="radio" name="fileFormat" value="csv"><span>CSV</span></label>
+        <label class="file-type-option"><input class="visually-hidden" type="radio" name="fileFormat" value="json"><span>JSON</span></label>
+        <label class="file-type-option"><input class="visually-hidden" type="radio" name="fileFormat" value="txt"><span>TXT</span></label>
       </div>
     </div>
     <div class="selected-file" id="selectedFile" aria-live="polite">No file selected</div>
@@ -31,13 +32,13 @@
   <section class="file-preview" id="filePreview" aria-labelledby="previewTitle" hidden>
     <div class="upload-section-heading"><div><h3 id="previewTitle">File preview</h3><p>First 10 lines</p></div></div>
     <div class="table-responsive">
-      <table class="table upload-table mb-0"><thead id="previewHead"></thead><tbody id="previewBody"></tbody></table>
+      <table class="table upload-table mb-0"><caption class="visually-hidden">Preview of the first ten lines in the selected file</caption><thead id="previewHead"><tr><th scope="col">Line</th></tr></thead><tbody id="previewBody"></tbody></table>
     </div>
   </section>
 
   <section class="upload-progress-section" id="uploadProgress" aria-labelledby="progressTitle" hidden>
     <div class="upload-section-heading"><h3 id="progressTitle">Upload progress</h3><span id="progressPercent">0%</span></div>
-    <div class="upload-progress-track" role="progressbar" aria-label="File upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="upload-progress-fill" id="progressFill"></div></div>
+    <progress class="upload-progress-track" id="progressBar" max="100" value="0" aria-label="File upload progress">0%</progress>
     <ol class="upload-steps" aria-label="Upload and indexing status">
       <li class="upload-step" data-step="uploading"><span class="step-marker">1</span><span>Uploading</span></li>
       <li class="upload-step" data-step="parsing"><span class="step-marker">2</span><span>Parsing</span></li>
