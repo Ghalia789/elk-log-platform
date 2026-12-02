@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% set active_page = 'history' %}
+{% block content %}
+<section class="page-heading-copy">
+	<p class="eyebrow">YOUR WORKSPACE</p>
+	<h2>Search history</h2>
+	<p>Return to a search you ran recently.</p>
+</section>
+
+<div class="dashboard-error search-error" id="historyError" role="alert" hidden></div>
+<section class="content-panel history-panel" aria-label="Past searches" aria-busy="true">
+	<div class="history-table-wrap table-responsive">
+		<table class="table history-table mb-0">
+			<thead><tr><th scope="col">Query</th><th scope="col">Filters used</th><th scope="col">Results</th><th scope="col">Date</th><th scope="col">Action</th></tr></thead>
+			<tbody id="historyRows"><tr><td class="search-empty" colspan="5"><span class="loading-spinner" aria-label="Loading history"></span></td></tr></tbody>
+		</table>
+	</div>
+	<div class="search-empty-state history-empty" id="historyEmpty" hidden><span class="empty-mark" aria-hidden="true">↻</span><h3>No saved searches yet</h3><p>Your recent searches will appear here.</p><a class="action-link action-primary" href="/search/ui"><span aria-hidden="true">⌕</span>Go to search</a></div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/history.js') }}"></script>{% endblock %}

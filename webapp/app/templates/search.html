@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% set active_page = 'search' %}
+{% block content %}
+<section class="page-heading-copy">
+	<p class="eyebrow">LOG EXPLORER</p>
+	<h2>Search events</h2>
+	<p>Find indexed events across your services.</p>
+</section>
+
+<section class="content-panel search-workspace" aria-label="Log search">
+	<form id="searchForm" class="search-form">
+		<label class="visually-hidden" for="searchQuery">Search log messages</label>
+		<div class="search-query-wrap"><span aria-hidden="true">⌕</span><input id="searchQuery" name="q" type="search" placeholder="Search messages..." autocomplete="off"></div>
+		<div class="search-filters">
+			<label class="search-control"><span>Level</span><select id="searchLevel" name="level"><option value="">All levels</option><option>DEBUG</option><option>INFO</option><option>WARNING</option><option>ERROR</option><option>CRITICAL</option></select></label>
+			<label class="search-control"><span>Service</span><select id="searchService" name="service"><option value="">All services</option><option>api</option><option>auth</option><option>billing</option><option>worker</option><option>search</option></select></label>
+			<label class="search-control"><span>From</span><input id="searchFrom" name="from" type="date"></label>
+			<label class="search-control"><span>To</span><input id="searchTo" name="to" type="date"></label>
+			<div class="search-actions"><button class="action-link action-primary" type="submit"><span aria-hidden="true">⌕</span>Search</button><button class="action-link" id="resetSearch" type="button">Reset</button></div>
+		</div>
+	</form>
+
+	<section class="recent-searches" aria-labelledby="recentSearchTitle" aria-busy="true">
+		<div class="search-section-heading"><h2 id="recentSearchTitle">Recent searches</h2><span class="recent-loading" id="recentLoading" aria-label="Loading recent searches"></span></div>
+		<div class="search-chips" id="recentSearches"></div>
+		<p class="recent-empty" id="recentEmpty" hidden>No recent searches yet.</p>
+	</section>
+</section>
+
+<div class="dashboard-error search-error" id="searchError" role="alert" hidden></div>
+
+<section class="search-results" aria-labelledby="resultsTitle" aria-busy="false">
+	<div class="results-heading">
+		<div><p class="eyebrow">MATCHING EVENTS</p><h2 id="resultsTitle"><span id="resultCount">0 results</span></h2></div>
+		<div class="results-meta"><span id="resultTiming">— ms</span><button class="action-link" id="exportCsv" type="button"><span aria-hidden="true">↓</span>Export CSV</button></div>
+	</div>
+	<div class="content-panel results-panel">
+		<div class="table-responsive">
+			<table class="table search-table mb-0">
+				<thead><tr><th scope="col"><button class="table-sort" data-sort="timestamp" type="button">Date / Time <span aria-hidden="true"></span></button></th><th scope="col"><button class="table-sort" data-sort="level" type="button">Level <span aria-hidden="true"></span></button></th><th scope="col"><button class="table-sort" data-sort="service" type="button">Service <span aria-hidden="true"></span></button></th><th scope="col">Message</th><th scope="col">Actions</th></tr></thead>
+				<tbody id="searchResults"><tr><td class="search-empty" colspan="5">Submit a search to see matching events.</td></tr></tbody>
+			</table>
+		</div>
+		<div class="results-footer"><span id="pageSummary">Page 1</span><div class="pagination-actions"><button class="action-link" id="previousPage" type="button" disabled aria-label="Previous page">←</button><button class="action-link" id="nextPage" type="button" disabled aria-label="Next page">→</button></div></div>
+	</div>
+	<div class="search-loading" id="resultsLoading" hidden><span class="loading-spinner" aria-hidden="true"></span><span>Loading results...</span></div>
+	<div class="search-empty-state" id="noResults" hidden><span class="empty-mark" aria-hidden="true">⌕</span><h3>No matching events</h3><p>Try changing your search or filters.</p></div>
+</section>
+
+<div class="modal fade" id="logDetailsModal" tabindex="-1" aria-labelledby="logDetailsTitle" aria-hidden="true">
+	<div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+		<div class="modal-header"><div><p class="eyebrow">EVENT RECORD</p><h2 class="modal-title" id="logDetailsTitle">Log details</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close details"></button></div>
+		<div class="modal-body"><div class="detail-loading" id="detailLoading"><span class="loading-spinner" aria-hidden="true"></span><span>Loading event...</span></div><div class="detail-fields" id="detailFields"></div><h3 class="detail-message-heading">Full message</h3><pre class="detail-message" id="detailMessage">—</pre></div>
+	</div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/search.js') }}"></script>{% endblock %}
