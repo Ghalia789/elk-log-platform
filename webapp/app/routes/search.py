@@ -1,8 +1,8 @@
 """Log search and search history routes."""
 
-import logging
 import csv
 import io
+import logging
 from datetime import datetime, timezone
 
 from flask import Blueprint, Response, jsonify, render_template, request
@@ -17,11 +17,13 @@ search = Blueprint("search", __name__)
 
 @search.get("/search/ui")
 def search_page():
+	"""Render the log search interface."""
 	return render_template("search.html", page_title="Search logs", breadcrumb="Explore", active_page="search")
 
 
 @search.get("/history")
 def history_page():
+	"""Render the saved search history interface."""
 	return render_template("history.html", page_title="Search history", breadcrumb="Explore", active_page="history")
 
 
@@ -154,7 +156,29 @@ def search_history():
 
 @search.get("/search/export.csv")
 def export_search_csv():
-	"""Export up to 10,000 matching log events as a CSV attachment."""
+	"""
+	Export up to 10,000 matching log events as a CSV attachment.
+	---
+	tags:
+	  - search
+	parameters:
+	  - {name: q, in: query, type: string, required: false}
+	  - {name: level, in: query, type: string, required: false}
+	  - {name: service, in: query, type: string, required: false}
+	  - {name: from, in: query, type: string, format: date-time, required: false}
+	  - {name: to, in: query, type: string, format: date-time, required: false}
+	  - {name: sort, in: query, type: string, enum: [timestamp, level, service], required: false}
+	  - {name: order, in: query, type: string, enum: [asc, desc], required: false}
+	produces:
+	  - text/csv
+	responses:
+	  200:
+	    description: CSV attachment containing matching log events.
+	  400:
+	    description: Invalid search parameters.
+	  503:
+	    description: Search service unavailable.
+	"""
 	try:
 		params = parse_search_params(request.args)
 	except ValueError as error:

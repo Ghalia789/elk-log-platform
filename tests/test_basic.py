@@ -14,6 +14,13 @@ from app.services.validation import EXPECTED_COLUMNS, ValidationError, validate_
 from app.routes.search import search
 
 
+def create_search_test_app():
+	template_folder = Path(__file__).resolve().parents[1] / "webapp" / "app" / "templates"
+	app = Flask(__name__, template_folder=str(template_folder))
+	app.register_blueprint(search)
+	return app
+
+
 def test_valid_csv_passes_validation():
 	header = ",".join(EXPECTED_COLUMNS)
 	row = "2026-11-25T10:00:00Z,INFO,api,/health,GET,200,12.5,192.0.2.1,u1,t1,ok"
@@ -69,18 +76,14 @@ def test_pagination_offset():
 
 
 def test_search_pages_render_from_base_layout():
-	app = Flask(__name__)
-	app.register_blueprint(search)
-	client = app.test_client()
+	client = create_search_test_app().test_client()
 
 	assert client.get("/search/ui").status_code == 200
 	assert client.get("/history").status_code == 200
 
 
 def test_csv_export_escapes_values_and_uses_attachment_headers():
-	app = Flask(__name__)
-	app.register_blueprint(search)
-	client = app.test_client()
+	client = create_search_test_app().test_client()
 	es_response = {
 		"hits": {"hits": [{"_id": "evt-1", "_source": {
 			"@timestamp": "2026-12-01T10:00:00Z", "level": "ERROR", "service": "api",

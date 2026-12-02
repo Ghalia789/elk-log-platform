@@ -182,7 +182,7 @@ function renderRecentSearches(items) {
 }
 
 function filterLabel(filters = {}) {
-  return Object.entries(filters).filter(([, value]) => value !== null && value !== '' && value !== undefined)
+  return Object.entries(filters).filter(([key, value]) => !['page', 'per_page', 'sort', 'order'].includes(key) && value !== null && value !== '' && value !== undefined)
     .map(([key, value]) => `${key} ${value}`).join(' · ');
 }
 
