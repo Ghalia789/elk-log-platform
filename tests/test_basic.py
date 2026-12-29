@@ -17,6 +17,9 @@ from app.routes.alerts import alerts
 from app.models.alerts import validate_rule
 from app import _kibana_dashboard_urls
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "alert-worker"))
+from worker import notification_payload, send_webhook_notification
+
 
 def create_search_test_app():
 	template_folder = Path(__file__).resolve().parents[1] / "webapp" / "app" / "templates"
@@ -145,6 +148,29 @@ def test_alert_rule_missing_endpoint_returns_404():
 
 	assert response.status_code == 404
 	assert b'Alert rule not found' in response.data
+
+
+def test_alert_notification_payload():
+	payload = notification_payload({
+		"name": "High error rate",
+		"threshold": 5,
+		"window_minutes": 10,
+		"level": "ERROR",
+		"service": "api",
+		"query": "status_code >= 500",
+	}, 8)
+
+	assert payload["alert"] == "High error rate"
+	assert payload["count"] == 8
+	assert payload["threshold"] == 5
+	assert payload["fired_at"]
+
+
+def test_alert_webhook_returns_skipped_when_unconfigured():
+	with patch("worker.ALERT_WEBHOOK_URL", ""):
+		result = send_webhook_notification({"name": "Test"}, 2)
+
+	assert result == {"channel": "webhook", "status": "skipped", "reason": "Webhook URL is not configured"}
 
 
 def test_csv_export_escapes_values_and_uses_attachment_headers():
