@@ -94,6 +94,26 @@ services:
       timeout: 5s
       retries: 10
 
+  alert-worker:
+    build: ./alert-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      ES_HOST: ${ES_HOST:-http://elasticsearch:9200}
+      MONGO_URI: ${MONGO_URI}
+      MONGO_DB: ${MONGO_DB:-loglens}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      ALERT_POLL_SECONDS: ${ALERT_POLL_SECONDS:-60}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    networks:
+      - elk-net
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   webapp:
     build: ./webapp
     restart: unless-stopped
