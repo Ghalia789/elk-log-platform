@@ -13,6 +13,8 @@ from app.services.search_query import build_query, pagination_offset
 from app.services.validation import EXPECTED_COLUMNS, ValidationError, validate_csv, validate_json, validate_upload
 from app.routes import main
 from app.routes.search import search
+from app.routes.alerts import alerts
+from app.models.alerts import validate_rule
 from app import _kibana_dashboard_urls
 
 
@@ -21,6 +23,7 @@ def create_search_test_app():
 	app = Flask(__name__, template_folder=str(template_folder))
 	app.register_blueprint(main)
 	app.register_blueprint(search)
+	app.register_blueprint(alerts)
 	@app.context_processor
 	def inject_dashboard_embed():
 		return {
@@ -115,6 +118,33 @@ def test_dashboard_renders_embed_without_direct_kibana_links():
 	assert b'src="http://localhost:5601/embed/dashboard-id"' in response.data
 	assert b'href="http://localhost:5601' not in response.data
 	assert b'Open Kibana' not in response.data
+
+
+def test_alert_rule_validation_rejects_invalid_values():
+	with pytest.raises(ValueError):
+		validate_rule({"name": "", "threshold": 0, "window_minutes": 5})
+
+	with pytest.raises(ValueError):
+		validate_rule({"name": "High error rate", "threshold": 10, "window_minutes": 0})
+
+
+def test_alert_rule_create_endpoint_validates_payload():
+	client = create_search_test_app().test_client()
+
+	response = client.post("/alerts/rules", json={"name": "", "threshold": 0, "window_minutes": 5})
+
+	assert response.status_code == 400
+	assert b'name must be a non-empty string' in response.data
+
+
+def test_alert_rule_missing_endpoint_returns_404():
+	client = create_search_test_app().test_client()
+
+	with patch("app.routes.alerts.get_rule", return_value=None):
+		response = client.get("/alerts/rules/not-an-object-id")
+
+	assert response.status_code == 404
+	assert b'Alert rule not found' in response.data
 
 
 def test_csv_export_escapes_values_and_uses_attachment_headers():
