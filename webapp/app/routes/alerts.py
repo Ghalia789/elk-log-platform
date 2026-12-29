@@ -1,6 +1,6 @@
 """REST endpoints for alert rules."""
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, render_template, request
 
 from app.models.alerts import (
 	create_rule,
@@ -8,6 +8,7 @@ from app.models.alerts import (
 	get_rule,
 	list_rules,
 	serialize_rule,
+	list_alert_history,
 	update_rule,
 	validate_rule,
 )
@@ -15,8 +16,21 @@ from app.models.alerts import (
 alerts = Blueprint("alerts", __name__, url_prefix="/alerts")
 
 
+@alerts.get("/ui")
+def alerts_ui():
+	return render_template("alerts.html", page_title="Alerts", breadcrumb="Monitoring", active_page="alerts")
+
+
 def _error(message, status):
 	return jsonify(error=message), status
+
+
+@alerts.get("/history")
+def alerts_history():
+	try:
+		return jsonify(list_alert_history()), 200
+	except Exception:
+		return _error("Could not retrieve alert history.", 503)
 
 
 @alerts.get("/rules")

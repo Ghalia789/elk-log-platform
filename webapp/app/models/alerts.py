@@ -138,3 +138,23 @@ def delete_rule(rule_id):
 		return False
 	get_mongo_db().alert_rules.delete_one({"_id": document["_id"]})
 	return True
+
+
+def serialize_alert(document):
+	notifications = document.get("notifications", [])
+	return {
+		"id": str(document["_id"]),
+		"rule_id": str(document.get("rule_id", "")),
+		"rule_name": document.get("rule_name", ""),
+		"count": document.get("count", 0),
+		"threshold": document.get("threshold", 0),
+		"window_minutes": document.get("window_minutes", 0),
+		"notifications": notifications,
+		"fired_at": _datetime_iso(document.get("fired_at")),
+	}
+
+
+def list_alert_history(limit=50):
+	collection = get_mongo_db().alerts
+	items = list(collection.find().sort("fired_at", -1).limit(limit))
+	return {"items": [serialize_alert(document) for document in items], "total": collection.count_documents({})}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set active_page = 'alerts' %}
+{% block content %}
+<section class="page-heading-copy">
+	<p class="eyebrow">MONITORING</p>
+	<h2>Alerts</h2>
+	<p>Review alert rules and recent alert events.</p>
+</section>
+
+<div class="dashboard-error alerts-error" id="alertsError" role="alert" hidden></div>
+
+<section class="content-panel alerts-summary" aria-label="Alert summary">
+	<article class="alert-stat"><span>Enabled rules</span><strong id="enabledRulesCount">0</strong></article>
+	<article class="alert-stat"><span>Total rules</span><strong id="totalRulesCount">0</strong></article>
+	<article class="alert-stat"><span>Recent alerts</span><strong id="recentAlertsCount">0</strong></article>
+</section>
+
+<section class="content-panel alerts-table-panel" aria-label="Alert rules">
+	<div class="panel-heading latest-heading"><div><h2>Alert rules</h2><p>Configured monitoring conditions</p></div></div>
+	<div class="table-responsive">
+		<table class="table alerts-table mb-0">
+			<thead><tr><th>Name</th><th>Condition</th><th>Window</th><th>Channels</th><th>Status</th><th>Last triggered</th></tr></thead>
+			<tbody id="alertRulesRows"><tr><td class="search-empty" colspan="6">Loading rules...</td></tr></tbody>
+		</table>
+	</div>
+</section>
+
+<section class="content-panel alerts-table-panel" aria-label="Recent alert events">
+	<div class="panel-heading latest-heading"><div><h2>Recent alerts</h2><p>Events fired by the alert worker</p></div></div>
+	<div class="table-responsive">
+		<table class="table alerts-table mb-0">
+			<thead><tr><th>Rule</th><th>Observed</th><th>Threshold</th><th>Notifications</th><th>Triggered at</th></tr></thead>
+			<tbody id="alertEventsRows"><tr><td class="search-empty" colspan="5">Loading alerts...</td></tr></tbody>
+		</table>
+	</div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/alerts.js') }}"></script>{% endblock %}

@@ -173,6 +173,34 @@ def test_alert_webhook_returns_skipped_when_unconfigured():
 	assert result == {"channel": "webhook", "status": "skipped", "reason": "Webhook URL is not configured"}
 
 
+def test_alert_history_endpoint():
+	client = create_search_test_app().test_client()
+	payload = {
+		"items": [{
+			"id": "a1", "rule_id": "r1", "rule_name": "High error rate",
+			"count": 8, "threshold": 5, "window_minutes": 10,
+			"notifications": [{"channel": "webhook", "status": "sent"}],
+			"fired_at": "2026-12-29T16:00:00+00:00",
+		}],
+		"total": 1,
+	}
+
+	with patch("app.routes.alerts.list_alert_history", return_value=payload):
+		response = client.get("/alerts/history")
+
+	assert response.status_code == 200
+	assert response.get_json()["total"] == 1
+	assert response.get_json()["items"][0]["rule_name"] == "High error rate"
+
+
+def test_alert_dashboard_page_renders():
+	response = create_search_test_app().test_client().get("/alerts/ui")
+
+	assert response.status_code == 200
+	assert b'Alert rules' in response.data
+	assert b'Recent alerts' in response.data
+
+
 def test_csv_export_escapes_values_and_uses_attachment_headers():
 	client = create_search_test_app().test_client()
 	es_response = {
