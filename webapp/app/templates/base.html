@@ -21,7 +21,6 @@
 			<a class="nav-link{% if active_page|default('') == 'search' %} active{% endif %}" href="/search/ui">Search</a>
 			<a class="nav-link{% if active_page|default('') == 'history' %} active{% endif %}" href="/history">History</a>
 		</nav>
-		<div class="sidebar-bottom"><a class="nav-link kibana-link" href="{{ kibana_url }}" target="_blank" rel="noopener noreferrer">Open Kibana <span aria-hidden="true">↗</span></a></div>
 	</aside>
 
 	<div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="mobileNavigation" aria-labelledby="mobileNavigationLabel">
@@ -37,7 +36,6 @@
 				<a class="nav-link{% if active_page|default('') == 'search' %} active{% endif %}" href="/search/ui">Search</a>
 				<a class="nav-link{% if active_page|default('') == 'history' %} active{% endif %}" href="/history">History</a>
 			</nav>
-			<div class="sidebar-bottom mt-auto"><a class="nav-link kibana-link" href="{{ kibana_url }}" target="_blank" rel="noopener noreferrer">Open Kibana <span aria-hidden="true">↗</span></a></div>
 		</div>
 	</div>
 
@@ -48,7 +46,6 @@
 				<div class="breadcrumb-label">{{ breadcrumb|default('Workspace') }}</div>
 				<h1>{{ page_title|default('LogLens') }}</h1>
 			</div>
-			<a class="topbar-kibana d-none d-sm-inline-flex" href="{{ kibana_url }}" target="_blank" rel="noopener noreferrer">Kibana <span aria-hidden="true">↗</span></a>
 		</header>
 
 		<main class="page-content">

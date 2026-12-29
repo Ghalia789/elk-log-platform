@@ -2,6 +2,7 @@
 
 import logging
 import os
+from urllib.parse import quote
 
 from flask import Flask, jsonify
 from flasgger import Swagger
@@ -12,6 +13,14 @@ from app.routes import main
 from app.routes.api import api
 from app.routes.search import search
 from app.routes.upload import upload
+
+
+def _kibana_dashboard_urls(kibana_url: str, dashboard_id: str) -> tuple[str, str]:
+	kibana_url = kibana_url.rstrip("/")
+	if not dashboard_id:
+		return kibana_url, ""
+	dashboard_path = f"{kibana_url}/app/dashboards#/view/{quote(dashboard_id, safe='')}"
+	return dashboard_path, f"{dashboard_path}?embed=true&_a=(viewMode:view)&_g=(refreshInterval:(pause:!f,value:30000),time:(from:now-90d,to:now))"
 
 
 def configure_logging() -> None:
@@ -33,7 +42,15 @@ def create_app() -> Flask:
 
 	@app.context_processor
 	def inject_kibana_url():
-		return {"kibana_url": os.getenv("KIBANA_URL", "http://localhost:5601")}
+		kibana_url = os.getenv("KIBANA_URL", "http://localhost:5601").rstrip("/")
+		dashboard_id = os.getenv("KIBANA_DASHBOARD_ID", "").strip()
+		dashboard_url, embed_url = _kibana_dashboard_urls(kibana_url, dashboard_id)
+		return {
+			"kibana_url": kibana_url,
+			"kibana_dashboard_id": dashboard_id,
+			"kibana_dashboard_url": dashboard_url,
+			"kibana_dashboard_embed_url": embed_url,
+		}
 
 	Swagger(
 		app,
