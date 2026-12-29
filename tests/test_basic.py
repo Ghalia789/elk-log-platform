@@ -11,13 +11,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "webapp"))
 
 from app.services.search_query import build_query, pagination_offset
 from app.services.validation import EXPECTED_COLUMNS, ValidationError, validate_csv, validate_json, validate_upload
+from app.routes import main
 from app.routes.search import search
+from app import _kibana_dashboard_urls
 
 
 def create_search_test_app():
 	template_folder = Path(__file__).resolve().parents[1] / "webapp" / "app" / "templates"
 	app = Flask(__name__, template_folder=str(template_folder))
+	app.register_blueprint(main)
 	app.register_blueprint(search)
+	@app.context_processor
+	def inject_dashboard_embed():
+		return {
+			"kibana_dashboard_id": "dashboard-id",
+			"kibana_dashboard_embed_url": "http://localhost:5601/embed/dashboard-id",
+		}
 	return app
 
 
@@ -75,11 +84,37 @@ def test_pagination_offset():
 	assert pagination_offset({"page": 3, "per_page": 50}) == 100
 
 
+def test_kibana_dashboard_urls_use_configured_id_and_browser_base_url():
+	dashboard_url, embed_url = _kibana_dashboard_urls(
+		"https://logs.example.test/", "loglens-saas-monitoring-dashboard"
+	)
+
+	assert dashboard_url == "https://logs.example.test/app/dashboards#/view/loglens-saas-monitoring-dashboard"
+	assert embed_url == (
+		f"{dashboard_url}?embed=true&_a=(viewMode:view)&_g="
+		"(refreshInterval:(pause:!f,value:30000),time:(from:now-90d,to:now))"
+	)
+
+
+def test_kibana_dashboard_urls_fall_back_when_id_is_missing():
+	assert _kibana_dashboard_urls("http://localhost:5601/", "") == ("http://localhost:5601", "")
+
+
 def test_search_pages_render_from_base_layout():
 	client = create_search_test_app().test_client()
 
 	assert client.get("/search/ui").status_code == 200
 	assert client.get("/history").status_code == 200
+
+
+def test_dashboard_renders_embed_without_direct_kibana_links():
+	response = create_search_test_app().test_client().get("/")
+
+	assert response.status_code == 200
+	assert b'<iframe' in response.data
+	assert b'src="http://localhost:5601/embed/dashboard-id"' in response.data
+	assert b'href="http://localhost:5601' not in response.data
+	assert b'Open Kibana' not in response.data
 
 
 def test_csv_export_escapes_values_and_uses_attachment_headers():
