@@ -20,6 +20,7 @@ from app.routes.api import api
 from app.routes.search import search
 from app.routes.upload import upload
 from app.services import cache
+from app.services.anomaly_detection import detect_anomalies
 from app.services.search_query import parse_search_params
 from app.services.validation import (
 	ValidationError,
@@ -372,3 +373,26 @@ def test_alert_worker_query_and_notifications():
 		assert worker.send_webhook_notification(rule, 8)["status"] == "skipped"
 	with patch("worker.SMTP_HOST", ""):
 		assert worker.send_email_notification(rule, 8)["status"] == "skipped"
+
+
+def test_anomaly_detection_flags_outlier_and_skips_empty_buckets():
+	buckets = [
+		{
+			"key_as_string": f"2026-12-30T00:{index:02d}:00.000Z",
+			"doc_count": 100,
+			"errors": {"doc_count": 1},
+		}
+		for index in range(50)
+	]
+	buckets.append({
+		"key_as_string": "2026-12-30T05:00:00.000Z",
+		"doc_count": 1200,
+		"errors": {"doc_count": 900},
+	})
+	buckets.append({"doc_count": 0, "errors": {"doc_count": 0}})
+
+	result = detect_anomalies(buckets)
+
+	assert result["bucket_count"] == 51
+	assert len(result["anomalies"]) == 1
+	assert result["anomalies"][0]["count"] == 1200

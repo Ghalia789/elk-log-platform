@@ -10,6 +10,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 
 from app.clients import startup_checks
 from app.routes import main
+from app.routes.anomalies import anomalies
 from app.routes.api import api
 from app.routes.alerts import alerts
 from app.routes.search import search
@@ -76,6 +77,7 @@ def create_app() -> Flask:
 		},
 	)
 	app.register_blueprint(main)
+	app.register_blueprint(anomalies)
 	app.register_blueprint(upload)
 	app.register_blueprint(search)
 	app.register_blueprint(api)
