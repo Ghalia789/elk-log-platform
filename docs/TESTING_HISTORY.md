@@ -1,6 +1,6 @@
 # LogLens testing history
 
-Last reviewed: 2026-11-18
+Last reviewed: 2026-12-30
 
 This document records the verification performed during the infrastructure,
 Flask, Logstash, Elasticsearch, Atlas, and upload work.
@@ -10,11 +10,12 @@ Flask, Logstash, Elasticsearch, Atlas, and upload work.
 - `docker compose config` and `docker compose config --quiet` passed repeatedly
   after Compose changes.
 - Default service profile was verified to include Elasticsearch, Redis, Kibana,
-  Logstash, and webapp.
+  Logstash, webapp, and the alert worker.
 - The optional `local-mongo` profile was verified to add MongoDB 7.
 - `.env` was confirmed ignored by Git.
 - The webapp Compose environment was verified to receive `ES_HOST`, `MONGO_URI`,
-  `MONGO_DB`, `REDIS_URL`, and `LOG_LEVEL`.
+  `MONGO_DB`, `REDIS_URL`, and `LOG_LEVEL`. The alert-worker environment
+  additionally receives polling and notification variables.
 
 ## Images, storage, and runtime
 
@@ -42,8 +43,25 @@ Flask, Logstash, Elasticsearch, Atlas, and upload work.
 - MongoDB startup checks and index creation were verified in logs:
 
 ```text
-MongoDB indexes ready: files(uploaded_at, status), searches(executed_at)
+MongoDB indexes ready: files(uploaded_at, status), searches(executed_at),
+alert_rules(enabled, service, created_at), alerts(rule_id, fired_at)
 ```
+
+## Flask route and application tests
+
+The service-free test suite in `tests/test_basic.py` now covers:
+
+- CSV, JSON, extension, and upload validation.
+- Elasticsearch search query construction and pagination offsets.
+- Search and history page rendering.
+- Dashboard embed URL generation and direct-Kibana-link suppression.
+- Alert-rule validation and create/missing-rule route behavior.
+- Alert notification payload and webhook-notification skipping.
+- Alert history and alert dashboard rendering.
+- CSV export escaping, MIME type, attachment headers, and Elasticsearch size.
+
+These tests use Flask's test client and mocks, so they do not replace
+service-health or end-to-end ingestion checks.
 
 ## Upload validation and routes
 

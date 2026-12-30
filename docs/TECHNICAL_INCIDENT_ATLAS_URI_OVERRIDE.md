@@ -97,7 +97,7 @@ The resolved response was:
 The startup logs also confirmed that the MongoDB indexes were created:
 
 ```text
-MongoDB indexes ready: files(uploaded_at, status), searches(executed_at)
+MongoDB indexes ready: files(uploaded_at, status), searches(executed_at), alert_rules(enabled, service, created_at), alerts(rule_id, fired_at)
 ```
 
 ## Prevention

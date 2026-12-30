@@ -1,5 +1,7 @@
 # Technical incident: Logstash GeoIP startup and failed-event routing
 
+Last reviewed: 2026-12-30
+
 - **Date:** 2026-11-25
 - **Component:** Logstash 8.15.3, CSV and JSON pipelines
 - **Status:** Partially resolved
