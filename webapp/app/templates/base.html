@@ -1,3 +1,14 @@
+{% macro sidebar_icon(name) -%}
+<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+	{% if name == 'dashboard' %}<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/>
+	{% elif name == 'upload' %}<path d="M12 16V4m-5 5 5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+	{% elif name == 'search' %}<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>
+	{% elif name == 'history' %}<path d="M3 12a9 9 0 1 0 2.2-5.9L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/>
+	{% elif name == 'alerts' %}<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>
+	{% elif name == 'anomalies' %}<path d="M3 12h4l3-8 4 16 3-8h4"/><circle cx="3" cy="12" r="1"/><circle cx="21" cy="12" r="1"/>
+	{% endif %}
+</svg>
+{%- endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,23 +17,36 @@
 	<title>{{ page_title|default('LogLens') }} - LogLens</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<script>
+		try {
+			if (localStorage.getItem('loglens-sidebar-collapsed') === 'true') {
+				document.documentElement.classList.add('sidebar-collapsed');
+			}
+		} catch (error) {
+			console.warn('Sidebar preference could not be loaded.', error);
+		}
+	</script>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 	<link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
 	{% block head %}{% endblock %}
 </head>
 <body>
-	<aside class="sidebar d-none d-lg-flex" aria-label="Main navigation">
+	<aside class="sidebar d-none d-lg-flex" id="workspaceNavigation" aria-label="Main navigation">
 		<a class="brand" href="/" aria-label="LogLens dashboard"><span class="brand-mark">L</span><span>LogLens</span></a>
 		<div class="sidebar-label">WORKSPACE</div>
 		<nav class="nav flex-column sidebar-nav" aria-label="Workspace navigation">
-			<a class="nav-link{% if active_page|default('') == 'dashboard' %} active{% endif %}" href="/">Dashboard</a>
-			<a class="nav-link{% if active_page|default('') == 'upload' %} active{% endif %}" href="/upload">Upload</a>
-			<a class="nav-link{% if active_page|default('') == 'search' %} active{% endif %}" href="/search/ui">Search</a>
-			<a class="nav-link{% if active_page|default('') == 'history' %} active{% endif %}" href="/history">History</a>
-			<a class="nav-link{% if active_page|default('') == 'alerts' %} active{% endif %}" href="/alerts/ui">Alerts</a>
-			<a class="nav-link{% if active_page|default('') == 'anomalies' %} active{% endif %}" href="/anomalies">Anomalies</a>
+			<a class="nav-link{% if active_page|default('') == 'dashboard' %} active{% endif %}" href="/" aria-label="Dashboard" title="Dashboard">{{ sidebar_icon('dashboard') }}<span class="nav-link-label">Dashboard</span></a>
+			<a class="nav-link{% if active_page|default('') == 'upload' %} active{% endif %}" href="/upload" aria-label="Upload" title="Upload">{{ sidebar_icon('upload') }}<span class="nav-link-label">Upload</span></a>
+			<a class="nav-link{% if active_page|default('') == 'search' %} active{% endif %}" href="/search/ui" aria-label="Search" title="Search">{{ sidebar_icon('search') }}<span class="nav-link-label">Search</span></a>
+			<a class="nav-link{% if active_page|default('') == 'history' %} active{% endif %}" href="/history" aria-label="History" title="History">{{ sidebar_icon('history') }}<span class="nav-link-label">History</span></a>
+			<a class="nav-link{% if active_page|default('') == 'alerts' %} active{% endif %}" href="/alerts/ui" aria-label="Alerts" title="Alerts">{{ sidebar_icon('alerts') }}<span class="nav-link-label">Alerts</span></a>
+			<a class="nav-link{% if active_page|default('') == 'anomalies' %} active{% endif %}" href="/anomalies" aria-label="Anomalies" title="Anomalies">{{ sidebar_icon('anomalies') }}<span class="nav-link-label">Anomalies</span></a>
 		</nav>
+		<button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="workspaceNavigation" title="Collapse sidebar">
+			<svg class="nav-icon sidebar-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>
+			<span class="nav-link-label">Collapse sidebar</span>
+		</button>
 	</aside>
 
 	<div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="mobileNavigation" aria-labelledby="mobileNavigationLabel">
@@ -33,12 +57,12 @@
 		<div class="offcanvas-body d-flex flex-column">
 			<div class="sidebar-label">WORKSPACE</div>
 			<nav class="nav flex-column sidebar-nav" aria-label="Mobile workspace navigation">
-				<a class="nav-link{% if active_page|default('') == 'dashboard' %} active{% endif %}" href="/">Dashboard</a>
-				<a class="nav-link{% if active_page|default('') == 'upload' %} active{% endif %}" href="/upload">Upload</a>
-				<a class="nav-link{% if active_page|default('') == 'search' %} active{% endif %}" href="/search/ui">Search</a>
-				<a class="nav-link{% if active_page|default('') == 'history' %} active{% endif %}" href="/history">History</a>
-				<a class="nav-link{% if active_page|default('') == 'alerts' %} active{% endif %}" href="/alerts/ui">Alerts</a>
-				<a class="nav-link{% if active_page|default('') == 'anomalies' %} active{% endif %}" href="/anomalies">Anomalies</a>
+				<a class="nav-link{% if active_page|default('') == 'dashboard' %} active{% endif %}" href="/" aria-label="Dashboard" title="Dashboard">{{ sidebar_icon('dashboard') }}<span class="nav-link-label">Dashboard</span></a>
+				<a class="nav-link{% if active_page|default('') == 'upload' %} active{% endif %}" href="/upload" aria-label="Upload" title="Upload">{{ sidebar_icon('upload') }}<span class="nav-link-label">Upload</span></a>
+				<a class="nav-link{% if active_page|default('') == 'search' %} active{% endif %}" href="/search/ui" aria-label="Search" title="Search">{{ sidebar_icon('search') }}<span class="nav-link-label">Search</span></a>
+				<a class="nav-link{% if active_page|default('') == 'history' %} active{% endif %}" href="/history" aria-label="History" title="History">{{ sidebar_icon('history') }}<span class="nav-link-label">History</span></a>
+				<a class="nav-link{% if active_page|default('') == 'alerts' %} active{% endif %}" href="/alerts/ui" aria-label="Alerts" title="Alerts">{{ sidebar_icon('alerts') }}<span class="nav-link-label">Alerts</span></a>
+				<a class="nav-link{% if active_page|default('') == 'anomalies' %} active{% endif %}" href="/anomalies" aria-label="Anomalies" title="Anomalies">{{ sidebar_icon('anomalies') }}<span class="nav-link-label">Anomalies</span></a>
 			</nav>
 		</div>
 	</div>
@@ -73,6 +97,30 @@
 		<footer class="app-footer">Mini-Projet ELK - Ghalia Bellalouna - 3GLA</footer>
 	</div>
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+	<script>
+		const sidebarToggle = document.getElementById('sidebarToggle');
+		if (sidebarToggle) {
+			const root = document.documentElement;
+			const updateSidebarToggle = () => {
+				const collapsed = root.classList.contains('sidebar-collapsed');
+				const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+				sidebarToggle.setAttribute('aria-label', label);
+				sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+				sidebarToggle.title = label;
+				sidebarToggle.querySelector('.nav-link-label').textContent = label;
+			};
+			updateSidebarToggle();
+			sidebarToggle.addEventListener('click', () => {
+				const collapsed = root.classList.toggle('sidebar-collapsed');
+				try {
+					localStorage.setItem('loglens-sidebar-collapsed', String(collapsed));
+				} catch (error) {
+					console.warn('Sidebar preference could not be saved.', error);
+				}
+				updateSidebarToggle();
+			});
+		}
+	</script>
 	{% block scripts %}{% endblock %}
 </body>
 </html>

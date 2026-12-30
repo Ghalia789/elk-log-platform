@@ -6,36 +6,61 @@
 	<p class="eyebrow">MACHINE LEARNING</p>
 	<h2>Log anomalies</h2>
 	<p>Detect unusual five-minute log volume and error rates from the last 90 days.</p>
+	<p>An anomaly is a five-minute window with unusually high log volume or error rate compared with typical buckets.</p>
 </section>
 
 <section class="content-panel anomaly-controls" aria-label="Anomaly detection controls">
 	<div>
 		<h2>Isolation Forest</h2>
-		<p>Detection requires at least 50 non-empty time buckets.</p>
+		<p>Detection requires at least 50 five-minute buckets with 10 or more logs each.</p>
 	</div>
 	<button class="action-link action-primary" id="runDetection" type="button">Run detection</button>
 </section>
 
-<div class="dashboard-error" id="anomalyMessage" role="status" aria-live="polite" {% if not load_error %}hidden{% endif %}>{{ load_error or '' }}</div>
+<div class="anomaly-message{% if load_error %} anomaly-error{% else %} anomaly-success{% endif %}" id="anomalyMessage" role="status" aria-live="polite" {% if not load_error %}hidden{% endif %}>{{ load_error or '' }}</div>
 
-<section class="content-panel chart-panel anomaly-chart-panel" aria-label="Flagged anomaly points">
-	<div class="panel-heading"><div><h2>Flagged buckets</h2><p>Log count versus error rate</p></div></div>
-	<div class="chart-wrap"><canvas id="anomalyChart" aria-label="Scatter chart of detected log anomalies"></canvas></div>
+<section class="alerts-summary anomaly-summary" aria-label="Anomaly summary">
+	<div class="content-panel alert-stat"><span>Anomalies found</span><strong id="anomalyCount">{{ anomalies|length }}</strong></div>
+	<div class="content-panel alert-stat"><span>High severity</span><strong id="highAnomalyCount">{{ anomalies|selectattr('severity', 'equalto', 'High')|list|length }}</strong></div>
+	<div class="content-panel alert-stat"><span>Last run</span><time class="anomaly-last-run" id="lastRunTime" datetime="{{ last_run_at or '' }}">{{ last_run_at or 'Not run yet' }}</time></div>
+</section>
+
+<section class="content-panel chart-panel anomaly-chart-panel" aria-label="Anomaly timeline">
+	<div class="panel-heading"><div><h2>Error rate over time</h2><p>Point color indicates severity</p></div></div>
+	<div class="chart-wrap"><canvas id="anomalyChart" aria-label="Timeline of anomaly error rates by severity"></canvas></div>
 </section>
 
 <section class="content-panel alerts-table-panel" aria-label="Anomaly results">
-	<div class="panel-heading"><div><h2>Anomaly results</h2><p>Only flagged five-minute buckets are saved</p></div></div>
+	<div class="panel-heading anomaly-results-heading">
+		<div><h2>Anomaly results</h2><p>Only flagged five-minute buckets are saved</p></div>
+		<label class="anomaly-filter">Severity
+			<select id="severityFilter" aria-label="Filter anomalies by severity">
+				<option value="">All severities</option>
+				<option value="High">High</option>
+				<option value="Medium">Medium</option>
+				<option value="Low">Low</option>
+			</select>
+		</label>
+	</div>
 	<div class="table-responsive">
 		<table class="table alerts-table mb-0">
-			<thead><tr><th>Timestamp</th><th>Log count</th><th>Error rate</th><th>Anomaly score</th></tr></thead>
-			<tbody id="anomalyRows"><tr><td class="search-empty" colspan="4">No anomaly results yet. Run detection to begin.</td></tr></tbody>
+			<thead><tr><th>Time</th><th>Severity</th><th>Why it was flagged</th><th>Logs</th><th>Error rate</th></tr></thead>
+			<tbody id="anomalyRows"><tr><td class="search-empty" colspan="5">No anomaly results yet. Run detection to begin.</td></tr></tbody>
 		</table>
+	</div>
+	<div class="results-footer anomaly-pagination">
+		<span id="anomalyPageSummary">Page 1 of 1</span>
+		<div class="pagination-actions">
+			<button class="action-link" id="anomalyPreviousPage" type="button" disabled aria-label="Previous anomaly page">←</button>
+			<button class="action-link" id="anomalyNextPage" type="button" disabled aria-label="Next anomaly page">→</button>
+		</div>
 	</div>
 </section>
 {% endblock %}
 {% block scripts %}
 <script>
 	const initialAnomalies = {{ anomalies|tojson }};
+	const initialLastRunAt = {{ last_run_at|tojson }};
 	const anomalyCsrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
 </script>
 <script type="module" src="{{ url_for('static', filename='js/anomalies.js') }}"></script>

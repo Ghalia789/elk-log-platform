@@ -380,27 +380,79 @@ def test_alert_worker_query_and_notifications():
 		assert worker.send_email_notification(rule, 8)["status"] == "skipped"
 
 
-def test_anomaly_detection_flags_outlier_and_skips_empty_buckets():
+def test_anomaly_detection_filters_small_buckets_and_explains_outlier():
 	buckets = [
 		{
 			"key_as_string": f"2026-12-30T00:{index:02d}:00.000Z",
 			"doc_count": 100,
-			"errors": {"doc_count": 1},
+			"errors": {"doc_count": 4},
 		}
 		for index in range(50)
 	]
 	buckets.append({
-		"key_as_string": "2026-12-30T05:00:00.000Z",
+		"key_as_string": "2026-12-30T01:00:00.000Z",
 		"doc_count": 1200,
 		"errors": {"doc_count": 900},
 	})
-	buckets.append({"doc_count": 0, "errors": {"doc_count": 0}})
+	buckets.append({
+		"key_as_string": "2026-12-30T01:10:00.000Z",
+		"doc_count": 9,
+		"errors": {"doc_count": 9},
+	})
 
 	result = detect_anomalies(buckets)
 
 	assert result["bucket_count"] == 51
 	assert len(result["anomalies"]) == 1
 	assert result["anomalies"][0]["count"] == 1200
+	assert result["anomalies"][0]["severity"] == "High"
+	assert result["anomalies"][0]["reason"] == (
+		"Traffic spike: 1200 logs (typical 100); Error rate 75% (typical 4%)"
+	)
+
+
+def test_anomaly_detection_discards_anomalies_below_both_medians(monkeypatch):
+	class FixedIsolationForest:
+		def __init__(self, contamination, random_state):
+			assert contamination == 0.01
+			assert random_state == 42
+
+		def fit_predict(self, features):
+			assert len(features) == 52
+			return [1] * 50 + [-1, -1]
+
+		def decision_function(self, features):
+			return [0.0] * 50 + [-0.6, -0.5]
+
+	monkeypatch.setattr(
+		"app.services.anomaly_detection.IsolationForest",
+		FixedIsolationForest,
+	)
+	buckets = [
+		{
+			"key_as_string": f"2026-12-30T00:{index:02d}:00.000Z",
+			"doc_count": 100,
+			"errors": {"doc_count": 4},
+		}
+		for index in range(50)
+	]
+	buckets.extend([
+		{
+			"key_as_string": "2026-12-30T01:00:00.000Z",
+			"doc_count": 10,
+			"errors": {"doc_count": 0},
+		},
+		{
+			"key_as_string": "2026-12-30T01:05:00.000Z",
+			"doc_count": 1000,
+			"errors": {"doc_count": 500},
+		},
+	])
+
+	result = detect_anomalies(buckets)
+
+	assert [item["count"] for item in result["anomalies"]] == [1000]
+	assert result["anomalies"][0]["severity"] == "High"
 
 
 def test_anomaly_detection_rejects_post_without_same_origin_header():
