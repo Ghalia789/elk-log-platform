@@ -63,6 +63,22 @@ The service-free test suite in `tests/test_basic.py` now covers:
 These tests use Flask's test client and mocks, so they do not replace
 service-health or end-to-end ingestion checks.
 
+## Advanced module coverage
+
+Install the development dependencies and run the coverage suite with:
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -m coverage run -m pytest -q
+python3 -m coverage report -m
+```
+
+The mock-backed suite now contains 46 passing tests and reports 79% total
+statement coverage across application and alert-worker modules. Coverage
+includes upload validation and preview behavior, search parameters and queries,
+MongoDB alert/file operations, Redis cache handling, dependency health,
+alert-rule routes, versioned API routes, and alert-worker query construction.
+
 ## Upload validation and routes
 
 The Flask test client verified:

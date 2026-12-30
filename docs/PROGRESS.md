@@ -40,6 +40,10 @@ Last reviewed: 2026-12-30
   rebuilds and imports the dashboard.
 - Focused tests cover validation, search query construction, route behavior,
   alert rules, notifications, dashboard URLs, and CSV export.
+- Mock-backed advanced-module tests cover upload and search validation,
+  dependency checks, MongoDB/Redis operations, alert CRUD routes, versioned APIs,
+  and alert-worker query/notification logic. The suite has 46 passing tests and
+  79% statement coverage.
 - The Flask image uses Python 3.11, installs dependencies before application
   code, runs Gunicorn on port 8000, and uses a non-root user.
 - Faker-based SaaS log generator implemented at
