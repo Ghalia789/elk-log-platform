@@ -1,6 +1,6 @@
 # LogLens testing history
 
-Last reviewed: 2026-11-18
+Last reviewed: 2026-12-30
 
 This document records the verification performed during the infrastructure,
 Flask, Logstash, Elasticsearch, Atlas, and upload work.
@@ -10,11 +10,12 @@ Flask, Logstash, Elasticsearch, Atlas, and upload work.
 - `docker compose config` and `docker compose config --quiet` passed repeatedly
   after Compose changes.
 - Default service profile was verified to include Elasticsearch, Redis, Kibana,
-  Logstash, and webapp.
+  Logstash, webapp, and the alert worker.
 - The optional `local-mongo` profile was verified to add MongoDB 7.
 - `.env` was confirmed ignored by Git.
 - The webapp Compose environment was verified to receive `ES_HOST`, `MONGO_URI`,
-  `MONGO_DB`, `REDIS_URL`, and `LOG_LEVEL`.
+  `MONGO_DB`, `REDIS_URL`, and `LOG_LEVEL`. The alert-worker environment
+  additionally receives polling and notification variables.
 
 ## Images, storage, and runtime
 
@@ -42,8 +43,64 @@ Flask, Logstash, Elasticsearch, Atlas, and upload work.
 - MongoDB startup checks and index creation were verified in logs:
 
 ```text
-MongoDB indexes ready: files(uploaded_at, status), searches(executed_at)
+MongoDB indexes ready: files(uploaded_at, status), searches(executed_at),
+alert_rules(enabled, service, created_at), alerts(rule_id, fired_at)
 ```
+
+## Flask route and application tests
+
+The service-free test suite in `tests/test_basic.py` now covers:
+
+- CSV, JSON, extension, and upload validation.
+- Elasticsearch search query construction and pagination offsets.
+- Search and history page rendering.
+- Dashboard embed URL generation and direct-Kibana-link suppression.
+- Alert-rule validation and create/missing-rule route behavior.
+- Alert notification payload and webhook-notification skipping.
+- Alert history and alert dashboard rendering.
+- CSV export escaping, MIME type, attachment headers, and Elasticsearch size.
+
+These tests use Flask's test client and mocks, so they do not replace
+service-health or end-to-end ingestion checks.
+
+## Shared fixtures and cleanup
+
+`tests/conftest.py` provides reusable fixtures for:
+
+- isolated Flask application instances;
+- temporary upload directories that are removed after each test;
+- valid CSV upload content;
+- reset Elasticsearch, MongoDB, and Redis lazy-client singletons.
+
+An autouse fixture restores all lazy-client globals both before and after every
+test. Environment variables and temporary directories use pytest monkeypatch
+and `tmp_path` teardown, preventing test state or uploaded files from leaking
+into later tests.
+
+## Advanced module coverage
+
+Install the development dependencies and run the coverage suite with:
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -m coverage run -m pytest -q
+python3 -m coverage report -m
+```
+
+The mock-backed suite now contains 46 passing tests and reports 79% total
+statement coverage across application and alert-worker modules. Coverage
+includes upload validation and preview behavior, search parameters and queries,
+MongoDB alert/file operations, Redis cache handling, dependency health,
+alert-rule routes, versioned API routes, and alert-worker query construction.
+
+## GitHub Actions CI
+
+The CI workflow runs core Ruff lint rules, Python compilation, pytest coverage,
+and Docker builds for the webapp and alert-worker images. Pull requests and
+pushes to `main` receive build validation. Pushes to `main` also publish
+`ghcr.io/ghalia789/elk-log-platform/webapp` and
+`ghcr.io/ghalia789/elk-log-platform/alert-worker` using the GitHub Actions
+token.
 
 ## Upload validation and routes
 

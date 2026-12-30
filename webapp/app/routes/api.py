@@ -1,7 +1,7 @@
 """Versioned REST API for logs, files, and statistics."""
 
 import logging
-from datetime import datetime, timezone
+from datetime import datetime
 
 from flask import Blueprint, jsonify, request
 

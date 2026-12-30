@@ -11,6 +11,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 from app.clients import startup_checks
 from app.routes import main
 from app.routes.api import api
+from app.routes.alerts import alerts
 from app.routes.search import search
 from app.routes.upload import upload
 
@@ -78,6 +79,7 @@ def create_app() -> Flask:
 	app.register_blueprint(upload)
 	app.register_blueprint(search)
 	app.register_blueprint(api)
+	app.register_blueprint(alerts)
 
 	@app.errorhandler(RequestEntityTooLarge)
 	def handle_request_entity_too_large(error):

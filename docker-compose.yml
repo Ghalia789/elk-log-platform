@@ -94,6 +94,33 @@ services:
       timeout: 5s
       retries: 10
 
+  alert-worker:
+    build: ./alert-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      ES_HOST: ${ES_HOST:-http://elasticsearch:9200}
+      MONGO_URI: ${MONGO_URI}
+      MONGO_DB: ${MONGO_DB:-loglens}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      ALERT_POLL_SECONDS: ${ALERT_POLL_SECONDS:-60}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    networks:
+      - elk-net
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   webapp:
     build: ./webapp
     restart: unless-stopped

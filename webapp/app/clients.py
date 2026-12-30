@@ -94,7 +94,11 @@ def _create_mongo_indexes() -> None:
     database = get_mongo_db()
     database.files.create_index([("uploaded_at", 1), ("status", 1)])
     database.searches.create_index([("executed_at", 1)])
-    logger.info("MongoDB indexes ready: files(uploaded_at, status), searches(executed_at)")
+    database.alert_rules.create_index("enabled")
+    database.alert_rules.create_index("service")
+    database.alert_rules.create_index("created_at")
+    database.alerts.create_index([("rule_id", 1), ("fired_at", -1)])
+    logger.info("MongoDB indexes ready: files(uploaded_at, status), searches(executed_at), alert_rules(enabled, service, created_at), alerts(rule_id, fired_at)")
 
 
 def startup_checks(retries: int = 3) -> dict[str, dict[str, object]]:
