@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 
 from bson import ObjectId
+from bson.errors import InvalidId
 
 from app.clients import get_mongo_db
 
@@ -117,7 +118,7 @@ def list_rules():
 def get_rule(rule_id):
 	try:
 		object_id = ObjectId(rule_id)
-	except (TypeError, ValueError):
+	except (TypeError, ValueError, InvalidId):
 		return None
 	return get_mongo_db().alert_rules.find_one({"_id": object_id})
 
