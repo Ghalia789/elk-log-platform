@@ -3,7 +3,7 @@
 import logging
 from datetime import datetime
 
-from flask import Blueprint, jsonify, render_template
+from flask import Blueprint, jsonify, render_template, request
 
 from app.clients import get_es, get_mongo_db
 from app.services.anomaly_detection import detect_anomalies
@@ -49,6 +49,9 @@ def anomalies_page():
 
 @anomalies.post("/detect")
 def detect():
+	if request.headers.get("X-Requested-With") != "XMLHttpRequest":
+		return jsonify(error="CSRF validation failed."), 403
+
 	try:
 		response = get_es().search(
 			index="logs-saas-*",

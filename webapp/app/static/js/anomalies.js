@@ -75,7 +75,7 @@ runButton.addEventListener('click', async () => {
   runButton.disabled = true;
   showMessage('Running anomaly detection…');
   try {
-    const headers = { Accept: 'application/json' };
+    const headers = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
     if (anomalyCsrfToken) headers['X-CSRFToken'] = anomalyCsrfToken;
     const response = await fetch('/anomalies/detect', {
       method: 'POST',

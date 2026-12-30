@@ -3,10 +3,12 @@
 import argparse
 import csv
 import json
+import os
 import random
 import sys
 from datetime import timezone
 from pathlib import Path
+from tempfile import gettempdir
 from typing import TextIO
 
 from faker import Faker
@@ -40,6 +42,15 @@ ENDPOINTS = {
 ERROR_STATUS_CODES = (500, 502, 503, 504)
 SUCCESS_STATUS_CODES = (200, 201, 202, 204)
 CLIENT_ERROR_STATUS_CODES = (400, 401, 403, 404, 429)
+OUTPUT_ROOTS = (Path(__file__).resolve().parents[1], Path(gettempdir()).resolve())
+
+
+def safe_output_path(path: str) -> Path:
+    """Resolve output paths only beneath the project root or system temp directory."""
+    resolved = Path(path).expanduser().resolve()
+    if not any(resolved.is_relative_to(root) for root in OUTPUT_ROOTS):
+        raise ValueError("Output path must be inside the project directory or system temp directory.")
+    return resolved
 
 
 def choose_status_code(level: str, faker: Faker) -> int:
@@ -119,16 +130,26 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    output_path = None
+    if args.output != "-":
+        try:
+            output_path = safe_output_path(args.output)
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
+
     faker = Faker()
     records = [build_log_record(faker) for _ in range(args.count)]
 
-    if args.output == "-":
+    if output_path is None:
         write_logs(records, sys.stdout, args.format)
         return
 
-    output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    with output_path.open("w", encoding="utf-8", newline="") as output:
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(output_path, flags, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8", newline="") as output:
         write_logs(records, output, args.format)
 
 

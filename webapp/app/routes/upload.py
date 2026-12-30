@@ -17,6 +17,7 @@ from app.services.validation import ValidationError, preview_content, validate_u
 
 logger = logging.getLogger(__name__)
 upload = Blueprint("upload", __name__)
+LOGSTASH_GID = 1000
 
 
 def _max_upload_bytes() -> int:
@@ -139,7 +140,8 @@ def save_upload():
                 temporary_file.write(content)
                 temporary_file.flush()
                 os.fsync(temporary_file.fileno())
-            os.chmod(temporary_path, 0o644)
+            os.chown(temporary_path, -1, LOGSTASH_GID)
+            os.chmod(temporary_path, 0o640)
             os.replace(temporary_path, destination)
         except Exception:
             if temporary_path is not None:

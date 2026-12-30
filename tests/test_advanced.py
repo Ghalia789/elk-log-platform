@@ -275,7 +275,10 @@ def test_upload_preview_and_status_routes_are_mocked(tmp_path):
 def test_upload_save_route_is_mocked(isolated_upload_dir, valid_csv_content):
 	app = app_with(upload)
 	client = app.test_client()
-	with patch("app.routes.upload.create_file"), patch("app.routes.upload.invalidate_searches"):
+	with patch("app.routes.upload.create_file"), \
+	     patch("app.routes.upload.invalidate_searches"), \
+	     patch("app.routes.upload.os.chown") as chown, \
+	     patch("app.routes.upload.os.chmod") as chmod:
 		response = client.post(
 			"/upload",
 			data={"file": (BytesIO(valid_csv_content), "logs.csv")},
@@ -284,6 +287,8 @@ def test_upload_save_route_is_mocked(isolated_upload_dir, valid_csv_content):
 	assert response.status_code == 202
 	assert response.get_json()["format"] == "csv"
 	assert list(isolated_upload_dir.glob("*__logs.csv"))
+	assert chown.call_args.args[1:] == (-1, 1000)
+	assert chmod.call_args.args[1] == 0o640
 
 
 def test_search_run_search_cache_and_history():
@@ -396,3 +401,11 @@ def test_anomaly_detection_flags_outlier_and_skips_empty_buckets():
 	assert result["bucket_count"] == 51
 	assert len(result["anomalies"]) == 1
 	assert result["anomalies"][0]["count"] == 1200
+
+
+def test_anomaly_detection_rejects_post_without_same_origin_header():
+	from app.routes.anomalies import anomalies as anomaly_routes
+
+	response = app_with(anomaly_routes).test_client().post("/anomalies/detect")
+
+	assert response.status_code == 403

@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   test:
@@ -16,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.11"
           cache: pip
@@ -28,12 +27,22 @@ jobs:
             webapp/requirements.txt
             alert-worker/requirements.txt
 
+      - name: Check out reviewed Flasgger source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: flasgger/flasgger
+          ref: 03a87bde7948fa6ef7b2f574f903bdfb631e53e2
+          path: flasgger-source
+
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements-dev.txt
-          python -m pip install -r webapp/requirements.txt
-          python -m pip install -r alert-worker/requirements.txt
+          python -m pip install --only-binary=:all: --upgrade pip==25.3
+          python -m pip install --only-binary=:all: -r requirements-dev.txt
+          python -m pip install --only-binary=:all: -r webapp/requirements.txt
+          python -m pip install --only-binary=:all: setuptools==80.9.0 wheel==0.45.1
+          python -m pip wheel --no-deps --no-build-isolation ./flasgger-source --wheel-dir /tmp/flasgger-wheel
+          python -m pip install --only-binary=:all: --no-deps --no-index /tmp/flasgger-wheel/flasgger-*.whl
+          python -m pip install --only-binary=:all: -r alert-worker/requirements.txt
 
       - name: Compile Python
         run: python -m compileall -q webapp/app alert-worker scripts tests
@@ -51,23 +60,27 @@ jobs:
     name: Build Docker images
     runs-on: ubuntu-latest
     needs: test
+    permissions:
+      contents: read
+      packages: write
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
 
       - name: Log in to GHCR
         if: github.event_name == 'push'
-        uses: docker/login-action@v3
+        uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push webapp
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
         with:
           context: ./webapp
           push: ${{ github.event_name == 'push' }}
@@ -78,7 +91,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Build and push alert worker
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
         with:
           context: ./alert-worker
           push: ${{ github.event_name == 'push' }}

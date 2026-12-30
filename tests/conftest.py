@@ -46,7 +46,10 @@ def valid_csv_content():
 @pytest.fixture(autouse=True)
 def reset_lazy_clients():
 	"""Reset process-wide client singletons before and after every test."""
-	from app import clients
+	clients = sys.modules.get("app.clients")
+	if clients is None:
+		yield
+		return
 
 	clients._es_client = None
 	clients._mongo_client = None

@@ -2,8 +2,12 @@ Flask==3.0.3
 gunicorn==22.0.0
 pymongo[srv]==4.8.0
 redis==5.0.8
-elasticsearch>=8,<9
+elasticsearch==8.19.3
 python-dotenv==1.0.1
 Faker==26.0.0
-flasgger==0.9.7.1
 scikit-learn==1.6.1
+PyYAML==6.0.5
+jsonschema==4.26.0
+mistune==3.4.0
+six==1.17.0
+packaging==26.4
