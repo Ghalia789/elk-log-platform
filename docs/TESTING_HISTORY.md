@@ -63,6 +63,20 @@ The service-free test suite in `tests/test_basic.py` now covers:
 These tests use Flask's test client and mocks, so they do not replace
 service-health or end-to-end ingestion checks.
 
+## Shared fixtures and cleanup
+
+`tests/conftest.py` provides reusable fixtures for:
+
+- isolated Flask application instances;
+- temporary upload directories that are removed after each test;
+- valid CSV upload content;
+- reset Elasticsearch, MongoDB, and Redis lazy-client singletons.
+
+An autouse fixture restores all lazy-client globals both before and after every
+test. Environment variables and temporary directories use pytest monkeypatch
+and `tmp_path` teardown, preventing test state or uploaded files from leaking
+into later tests.
+
 ## Advanced module coverage
 
 Install the development dependencies and run the coverage suite with:

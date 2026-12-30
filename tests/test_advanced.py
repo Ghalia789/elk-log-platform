@@ -273,20 +273,18 @@ def test_upload_preview_and_status_routes_are_mocked(tmp_path):
 	assert response.get_json()["status"] == "indexed"
 
 
-def test_upload_save_route_is_mocked(tmp_path, monkeypatch):
+def test_upload_save_route_is_mocked(isolated_upload_dir, valid_csv_content):
 	app = app_with(upload)
 	client = app.test_client()
-	monkeypatch.setenv("UPLOAD_DIR", str(tmp_path))
-	csv_content = b"timestamp,level,service,endpoint,http_method,status_code,response_time_ms,client_ip,user_id,trace_id,message\n2026-01-01T00:00:00Z,INFO,api,/health,GET,200,10,127.0.0.1,u1,t1,ok\n"
 	with patch("app.routes.upload.create_file"), patch("app.routes.upload.invalidate_searches"):
 		response = client.post(
 			"/upload",
-			data={"file": (BytesIO(csv_content), "logs.csv")},
+			data={"file": (BytesIO(valid_csv_content), "logs.csv")},
 			content_type="multipart/form-data",
 		)
 	assert response.status_code == 202
 	assert response.get_json()["format"] == "csv"
-	assert list(tmp_path.glob("*__logs.csv"))
+	assert list(isolated_upload_dir.glob("*__logs.csv"))
 
 
 def test_search_run_search_cache_and_history():
