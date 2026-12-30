@@ -139,7 +139,7 @@ def trigger_rule(rule, count):
 		"notifications": notifications,
 		"fired_at": now,
 	}
-	result = database.alerts.insert_one(alert)
+	database.alerts.insert_one(alert)
 	database.alert_rules.update_one({"_id": rule_id}, {"$set": {"last_triggered_at": now, "updated_at": now}})
 	logger.warning("Alert triggered: rule=%s count=%s", rule.get("name"), count)
 	return True

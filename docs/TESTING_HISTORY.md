@@ -93,6 +93,15 @@ includes upload validation and preview behavior, search parameters and queries,
 MongoDB alert/file operations, Redis cache handling, dependency health,
 alert-rule routes, versioned API routes, and alert-worker query construction.
 
+## GitHub Actions CI
+
+The CI workflow runs core Ruff lint rules, Python compilation, pytest coverage,
+and Docker builds for the webapp and alert-worker images. Pull requests and
+pushes to `main` receive build validation. Pushes to `main` also publish
+`ghcr.io/ghalia789/elk-log-platform/webapp` and
+`ghcr.io/ghalia789/elk-log-platform/alert-worker` using the GitHub Actions
+token.
+
 ## Upload validation and routes
 
 The Flask test client verified:

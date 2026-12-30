@@ -47,6 +47,8 @@ Last reviewed: 2026-12-30
 - Shared pytest fixtures isolate Flask apps, upload directories, environment
   variables, valid CSV content, and lazy backend clients, with cleanup after
   each test.
+- GitHub Actions CI is configured for Ruff linting, Python compilation,
+  coverage tests, Docker image builds, and GHCR publication.
 - The Flask image uses Python 3.11, installs dependencies before application
   code, runs Gunicorn on port 8000, and uses a non-root user.
 - Faker-based SaaS log generator implemented at

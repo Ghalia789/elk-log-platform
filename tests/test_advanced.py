@@ -7,7 +7,6 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from flask import Flask
-from werkzeug.datastructures import FileStorage
 from io import BytesIO
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "webapp"))
@@ -16,7 +15,6 @@ from app import _kibana_dashboard_urls
 from app import clients
 from app.models import alerts as alert_models
 from app.models import files as file_models
-from app.routes import api as api_module
 from app.routes.alerts import alerts
 from app.routes.api import api
 from app.routes.search import search

@@ -1,5 +1,9 @@
 # LogLens
 
+[![CI](https://github.com/Ghalia789/elk-log-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Ghalia789/elk-log-platform/actions/workflows/ci.yml)
+[![Statement coverage](https://img.shields.io/badge/coverage-79%25-brightgreen)](docs/TESTING_HISTORY.md)
+[![Webapp image](https://img.shields.io/badge/GHCR-loglens--webapp-blue)](https://github.com/Ghalia789/elk-log-platform/pkgs/container/elk-log-platform%2Fwebapp)
+
 ## Overview
 
 LogLens is a SaaS log monitoring platform for uploading CSV, JSON, and TXT log
